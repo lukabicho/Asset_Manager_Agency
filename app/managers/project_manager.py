@@ -2,12 +2,12 @@ import uuid
 
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.managers.agency_manager import AgencyManager
 from app.schemas.project import ProjectCreate
 from app.models.project import Project
-from app.models.agency import Agency
-from app.core.exceptions import ProjectNotFoundError
+from app.core.exceptions import ProjectNotFoundError, ProjectAlreadyExistsError
 
 
 class ProjectManager:
@@ -19,7 +19,11 @@ class ProjectManager:
         agency = self.agency_manager.agency_owner_validation(agency_id = agency_id, owner_id = owner_id)
         project = Project(name = data.name, agency_id = agency.id)
         self.db.add(project)
-        self.db.commit()
+        try:
+            self.db.commit()
+        except IntegrityError:
+            self.db.rollback()
+            raise ProjectAlreadyExistsError(f"Project '{data.name}' already exists in this agency")
         self.db.refresh(project)
         return project
 

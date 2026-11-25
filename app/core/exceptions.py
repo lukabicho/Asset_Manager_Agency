@@ -9,6 +9,10 @@ class NotFoundError(AppException):
     """Base class for missing or unauthorized tenant resources (maps to HTTP 404)."""
     pass
 
+class ConflictError(AppException):
+    """Base class for conflict errors."""
+    pass
+
 class UserNotFoundError(NotFoundError):
     """Raised when a user is not found."""
     pass
@@ -31,4 +35,8 @@ class AgencyNotFoundError(NotFoundError):
 
 class ProjectNotFoundError(NotFoundError):
     """Raised when a project does not exist or does not belong to the agency."""
+    pass
+
+class ProjectAlreadyExistsError(ConflictError):
+    """Raised when a project already exists."""
     pass

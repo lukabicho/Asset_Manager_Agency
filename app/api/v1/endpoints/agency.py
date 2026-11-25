@@ -20,6 +20,6 @@ def update_agency(agency_id: int, data: AgencyUpdate, agency_manager: AgencyMana
 def list_agency(agency_manager: AgencyManager = Depends(get_agency_manager), current_user: User = Depends(get_current_user)):
     return agency_manager.list_agencies(owner_id=current_user.id)
 
-@router.delete("/", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{agency_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_agency(agency_id: int, current_user: User = Depends(get_current_user), agency_manager: AgencyManager = Depends(get_agency_manager)):
     return agency_manager.delete_agency(agency_id=agency_id, owner_id=current_user.id)
