@@ -5,8 +5,11 @@ class AppException(Exception):
         self.message = message
         super().__init__(message)
 
+class NotFoundError(AppException):
+    """Base class for missing or unauthorized tenant resources (maps to HTTP 404)."""
+    pass
 
-class UserNotFoundError(AppException):
+class UserNotFoundError(NotFoundError):
     """Raised when a user is not found."""
     pass
 
@@ -22,6 +25,10 @@ class AssetStorageError(AppException):
     """Raised when an asset storage error occurs."""
     pass
 
-class AgencyNotFoundError(AppException):
+class AgencyNotFoundError(NotFoundError):
     """Raised when an agency is not found."""
+    pass
+
+class ProjectNotFoundError(NotFoundError):
+    """Raised when a project does not exist or does not belong to the agency."""
     pass

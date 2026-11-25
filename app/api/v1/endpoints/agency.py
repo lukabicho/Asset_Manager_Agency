@@ -15,3 +15,11 @@ def create_agency(data: AgencyCreate, agency_manager: AgencyManager = Depends(ge
 @router.patch("/{agency_id}", response_model=AgencyResponse)
 def update_agency(agency_id: int, data: AgencyUpdate, agency_manager: AgencyManager = Depends(get_agency_manager), current_user: User = Depends(get_current_user)):
     return agency_manager.update_agency(agency_id=agency_id, data=data, owner_id=current_user.id)
+
+@router.get("/", response_model=list[AgencyResponse])
+def list_agency(agency_manager: AgencyManager = Depends(get_agency_manager), current_user: User = Depends(get_current_user)):
+    return agency_manager.list_agencies(owner_id=current_user.id)
+
+@router.delete("/", status_code=status.HTTP_204_NO_CONTENT)
+def delete_agency(agency_id: int, current_user: User = Depends(get_current_user), agency_manager: AgencyManager = Depends(get_agency_manager)):
+    return agency_manager.delete_agency(agency_id=agency_id, owner_id=current_user.id)

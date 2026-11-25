@@ -12,7 +12,7 @@ class AgencyManager:
     def __init__(self, db: Session):
         self.db = db
 
-    def create_agency(self, *, data: AgencyCreate, owner_id: uuid.UUID):
+    def create_agency(self, data: AgencyCreate, owner_id: uuid.UUID):
         agency = Agency(name = data.name, owner_id = owner_id)
         self.db.add(agency)
         self.db.commit()
@@ -32,3 +32,11 @@ class AgencyManager:
         self.db.commit()
         self.db.refresh(agency)
         return agency
+
+    def list_agencies(self, owner_id: uuid.UUID):
+        query = select(Agency).where(Agency.owner_id == owner_id).order_by(Agency.created_at.desc())
+        return list(self.db.scalars(query))
+
+    def delete_agency(self, agency_id: int, owner_id: uuid.UUID):
+        agency = self.agency_owner_validation(agency_id = agency_id, owner_id = owner_id)
+        self.db.delete(agency)
