@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 class Project(Base):
 
     __tablename__ = "projects"
-    __table_args__ = (UniqueConstraint("agency_id", "name", name="unique_agency"),)
+    __table_args__ = (UniqueConstraint("agency_id", "name", name="unique_agency"),) #ensures uniqueness of a project name
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
