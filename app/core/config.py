@@ -10,7 +10,8 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int
 
     DATABASE_URL: str
-    # MONGODB_URL: str
+    MONGODB_URI: str
+    MONGODB_NAME: str = "asset_metadata"
     REDIS_URL: str
 
     MINIO_URL: str
