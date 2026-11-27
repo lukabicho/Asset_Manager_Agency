@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, status
 from starlette.responses import JSONResponse
 
-from app.api.v1.endpoints import auth, agency, project
+from app.api.v1.endpoints import auth, agency, project, assets
 from app.core.exceptions import NotFoundError, ConflictError
 
 app = FastAPI(title="Asset Manager API", swagger_ui_parameters={"persistAuthorization": True})
@@ -13,6 +13,7 @@ def health():
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(agency.router, prefix="/api/v1")
 app.include_router(project.router, prefix="/api/v1")
+app.include_router(assets.router, prefix="/api/v1")
 
 @app.exception_handler(NotFoundError)
 def not_found_error(request: Request, exception: NotFoundError):

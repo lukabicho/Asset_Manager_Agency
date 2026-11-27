@@ -71,7 +71,7 @@ def me(current_user: UserManager = Depends(get_current_user)):
     return current_user
 
 @router.post("/refresh", response_model=TokenResponse)
-def refresh(body: RefreshTokenRequest, user_manager: UserManager = Depends(get_user_manager), redis_manager: RedisManager = Depends(get_redis_manager())):
+def refresh(body: RefreshTokenRequest, user_manager: UserManager = Depends(get_user_manager), redis_manager: RedisManager = Depends(get_redis_manager)):
     """Rotate a valid refresh token for a new access and refresh token pair."""
     user_id = _validate_and_revoke_refresh_token(body.refresh_token, redis_manager)
 

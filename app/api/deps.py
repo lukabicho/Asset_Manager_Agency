@@ -1,4 +1,6 @@
 """This module contains FastAPI dependencies for DataBases, managers and authentication."""
+from functools import lru_cache
+
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -12,6 +14,8 @@ from app.core.exceptions import InvalidCredentialsError
 from app.managers.redis_manager import RedisManager
 from app.managers.agency_manager import AgencyManager
 from app.managers.project_manager import ProjectManager
+from app.managers.mongo_manager import MongoManager
+from app.managers.minio_manager import MinioManager
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -48,8 +52,18 @@ def get_current_user(token: str = Depends(oauth2_scheme), user_manager: UserMana
 
     return user
 
+#lru_cache stores one manager instance per process instead of creating a new connection on every HTTP request or celery task
+@lru_cache
 def get_redis_manager():
-    return RedisManager
+    return RedisManager()
+
+@lru_cache
+def get_mongo_manager():
+    return MongoManager()
+
+@lru_cache
+def get_minio_manager():
+    return MinioManager()
 
 def get_agency_manager(db: Session = Depends(get_db)):
     return AgencyManager(db)

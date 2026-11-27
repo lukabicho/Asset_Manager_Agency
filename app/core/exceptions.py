@@ -40,3 +40,7 @@ class ProjectNotFoundError(NotFoundError):
 class ProjectAlreadyExistsError(ConflictError):
     """Raised when a project already exists."""
     pass
+
+class AssetTypeValidationError(AppException):
+    """Raised when an asset type validation error occurs."""
+    pass

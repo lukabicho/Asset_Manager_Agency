@@ -46,3 +46,4 @@ class AgencyManager:
         """Deletes an existing agency"""
         agency = self.agency_owner_validation(agency_id = agency_id, owner_id = owner_id)
         self.db.delete(agency)
+        self.db.commit()

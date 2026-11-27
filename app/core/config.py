@@ -1,7 +1,10 @@
 """This is an application configuration module"""
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
     APP_NAME: str = "Asset Manager"
 
     JWT_SECRET_KEY: str
@@ -14,13 +17,15 @@ class Settings(BaseSettings):
     MONGODB_NAME: str = "asset_metadata"
     REDIS_URL: str
 
+    CELERY_BROKER_URL: str
+    CELERY_RESULT_BACKEND: str
+
+    MINIO_ENDPOINT: str
     MINIO_URL: str
     MINIO_ROOT_USER: str
     MINIO_ROOT_PASSWORD: str
+    MINIO_SECURE: bool = False
     MINIO_DEFAULT_BUCKET: str = "assets"
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
 
 settings = Settings()
