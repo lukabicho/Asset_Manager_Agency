@@ -8,6 +8,7 @@ from app.core.exceptions import (
     ConflictError,
     InvalidCredentialsError,
     NotFoundError,
+    FileTooLargeError,
 )
 
 app = FastAPI(title="Asset Manager API", swagger_ui_parameters={"persistAuthorization": True})
@@ -39,3 +40,7 @@ def asset_type_validation_error(request: Request, exc: AssetTypeValidationError)
 @app.exception_handler(AssetStorageError)
 def asset_storage_error(request: Request, exc: AssetStorageError) -> JSONResponse:
     return JSONResponse(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, content={"detail": exc.message})
+
+@app.exception_handler(FileTooLargeError)
+def file_too_large_error(request: Request, exc: FileTooLargeError) -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_413_CONTENT_TOO_LARGE, content={"detail": exc.message})

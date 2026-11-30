@@ -43,6 +43,6 @@ class UserManager:
         """Checks if the user exists in the database"""
         statement = select(User).where(or_(User.email == username_or_email, User.username == username_or_email))
         user = self.db.scalars(statement).first()
-        if not user or not verify_password(user.password, password):
+        if not user or not verify_password(password, user.password):
             return None
         return user

@@ -27,5 +27,7 @@ class Settings(BaseSettings):
     MINIO_SECURE: bool = False
     MINIO_DEFAULT_BUCKET: str = "assets"
 
+    MAX_UPLOAD_SIZE_BYTES: int = 5 * 1024 * 1024  # 5 MB
+
 
 settings = Settings()

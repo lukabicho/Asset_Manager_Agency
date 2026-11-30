@@ -48,3 +48,7 @@ class AssetTypeValidationError(AppException):
 class AssetNotFoundError(NotFoundError):
     """Raised when an asset type is not found."""
     pass
+
+class FileTooLargeError(AppException):
+    """Raised when an uploaded file exceeds the configured size limit."""
+    pass

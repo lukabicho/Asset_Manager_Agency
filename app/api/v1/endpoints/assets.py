@@ -10,7 +10,8 @@ from app.managers.mongo_manager import MongoManager
 from app.managers.minio_manager import MinioManager
 from app.managers.agency_manager import AgencyManager
 from app.models.user import User
-from app.core.exceptions import AssetTypeValidationError, AssetNotFoundError
+from app.core.exceptions import AssetTypeValidationError, AssetNotFoundError, FileTooLargeError
+from app.core.config import settings
 
 router = APIRouter(
     prefix="",
@@ -42,9 +43,13 @@ def create_asset(
         content_type=file.content_type or "",
     )
 
-    data = file.file.read()
+    max_bytes = settings.MAX_UPLOAD_SIZE_BYTES
+
+    data = file.file.read(max_bytes + 1)
     if not data:
         raise AssetTypeValidationError (f"Uploaded file is empty")
+    if len(data) > max_bytes:
+        raise FileTooLargeError(f"File exceeds maximum allowed size of {max_bytes // (1024 * 1024)} MB")
 
     asset_id = redis_manager.next_asset_id()
     prefix = f"{agency_id}/{project_id}/assets/{asset_id}"
