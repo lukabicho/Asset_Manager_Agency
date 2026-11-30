@@ -20,7 +20,13 @@ class MongoManager:
 
     def get_all(self, collection: str, query: dict):
         """Fetch all documents from MongoDB without mongo's id."""
-        return self._db[collection].find(query, {"_id": 0})
+        return list(self._db[collection].find(query, {"_id": 0}))
+
+    def get_collections(self, collections: list[str], query: dict):
+        results = []
+        for collection in collections:
+            results.extend(self.get_all(collection, query))
+        return results
 
     def exists(self, collection: str, query: dict):
         """Ensures and returns True if at least one document matches query in the collection."""
@@ -28,7 +34,7 @@ class MongoManager:
 
     def delete_one(self, collection: str, query: dict):
         """Delete the first document matching the query."""
-        return self._db[collection].delete_one(query)
+        return self._db[collection].delete_one(query).deleted_count
 
     def delete_all(self, collection: str, query: dict):
         return self._db[collection].delete_many(query).deleted_count

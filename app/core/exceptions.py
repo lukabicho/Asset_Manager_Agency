@@ -17,7 +17,7 @@ class UserNotFoundError(NotFoundError):
     """Raised when a user is not found."""
     pass
 
-class UserAlreadyExistsError(AppException):
+class UserAlreadyExistsError(ConflictError):
     """Raised when a user already exists."""
     pass
 
@@ -43,4 +43,8 @@ class ProjectAlreadyExistsError(ConflictError):
 
 class AssetTypeValidationError(AppException):
     """Raised when an asset type validation error occurs."""
+    pass
+
+class AssetNotFoundError(NotFoundError):
+    """Raised when an asset type is not found."""
     pass

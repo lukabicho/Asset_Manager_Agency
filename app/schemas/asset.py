@@ -10,7 +10,13 @@ class AssetType(str, Enum):
     VIDEO = "video"
     AUDIO = "audio"
 
-VALID_IMAGE_FORMATS = {"base", "vertical", "landscape", "square", "portrait"}
+
+class ValidImageFormats(str, Enum):
+    base = "base"
+    vertical = "vertical"
+    landscape = "landscape"
+    square = "square"
+    portrait = "portrait"
 
 ALLOWED_PREFIXES = {
     AssetType.IMAGE: "image/",
@@ -40,9 +46,9 @@ class AssetDownload(BaseModel):
     @model_validator(mode="after")
     def check_format_for_asset_type(self):
         """Validates that asset formats matches one of the supported formats."""
-        if self.asset_type in AssetType.IMAGE:
-            if self.format not in VALID_IMAGE_FORMATS:
-                raise AssetTypeValidationError(f"Format must be one of {VALID_IMAGE_FORMATS}")
+        if self.asset_type == AssetType.IMAGE:
+            if self.format not in ValidImageFormats:
+                raise AssetTypeValidationError(f"Format must be one of {ValidImageFormats}")
         elif self.format != "base":
             raise AssetTypeValidationError(f"Non-image assets only support 'base' format")
         return self

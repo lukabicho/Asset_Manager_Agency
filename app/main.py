@@ -2,13 +2,15 @@ from fastapi import FastAPI, Request, status
 from starlette.responses import JSONResponse
 
 from app.api.v1.endpoints import auth, agency, project, assets
-from app.core.exceptions import NotFoundError, ConflictError
+from app.core.exceptions import (
+    AssetStorageError,
+    AssetTypeValidationError,
+    ConflictError,
+    InvalidCredentialsError,
+    NotFoundError,
+)
 
 app = FastAPI(title="Asset Manager API", swagger_ui_parameters={"persistAuthorization": True})
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
 
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(agency.router, prefix="/api/v1")
@@ -25,3 +27,15 @@ def conflict_exception_handler(request: Request, exc: ConflictError) -> JSONResp
         status_code=status.HTTP_409_CONFLICT,
         content={"detail": exc.message},
     )
+
+@app.exception_handler(InvalidCredentialsError)
+def invalid_credentials_error(request: Request, exc: InvalidCredentialsError) -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": exc.message})
+
+@app.exception_handler(AssetTypeValidationError)
+def asset_type_validation_error(request: Request, exc: AssetTypeValidationError) -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": exc.message})
+
+@app.exception_handler(AssetStorageError)
+def asset_storage_error(request: Request, exc: AssetStorageError) -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, content={"detail": exc.message})

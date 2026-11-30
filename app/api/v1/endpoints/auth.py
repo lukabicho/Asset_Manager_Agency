@@ -66,7 +66,7 @@ def login(
     )
 
 @router.get("/me", response_model=UserResponse)
-def me(current_user: UserManager = Depends(get_current_user)):
+def me(current_user: User = Depends(get_current_user)):
     """Returns the current authenticated user"""
     return current_user
 
