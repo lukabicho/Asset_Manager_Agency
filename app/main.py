@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, status
 from starlette.responses import JSONResponse
 
-from app.api.v1.endpoints import auth, agency, project, assets
+from app.api.v1 import api_router
 from app.core.exceptions import (
     AssetStorageError,
     AssetTypeValidationError,
@@ -9,14 +9,15 @@ from app.core.exceptions import (
     InvalidCredentialsError,
     NotFoundError,
     FileTooLargeError,
+    RateLimitExceededError,
 )
 
-app = FastAPI(title="Asset Manager API", swagger_ui_parameters={"persistAuthorization": True})
+app = FastAPI(
+    title="Asset Manager API",
+    swagger_ui_parameters={"persistAuthorization": True},
+)
 
-app.include_router(auth.router, prefix="/api/v1")
-app.include_router(agency.router, prefix="/api/v1")
-app.include_router(project.router, prefix="/api/v1")
-app.include_router(assets.router, prefix="/api/v1")
+app.include_router(api_router)
 
 @app.exception_handler(NotFoundError)
 def not_found_error(request: Request, exception: NotFoundError):
@@ -44,3 +45,7 @@ def asset_storage_error(request: Request, exc: AssetStorageError) -> JSONRespons
 @app.exception_handler(FileTooLargeError)
 def file_too_large_error(request: Request, exc: FileTooLargeError) -> JSONResponse:
     return JSONResponse(status_code=status.HTTP_413_CONTENT_TOO_LARGE, content={"detail": exc.message})
+
+@app.exception_handler(RateLimitExceededError)
+def rate_limit_error(request: Request, exc: RateLimitExceededError) -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_429_TOO_MANY_REQUESTS, content={"detail": exc.message})

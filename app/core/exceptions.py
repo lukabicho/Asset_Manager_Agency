@@ -52,3 +52,7 @@ class AssetNotFoundError(NotFoundError):
 class FileTooLargeError(AppException):
     """Raised when an uploaded file exceeds the configured size limit."""
     pass
+
+class RateLimitExceededError(AppException):
+    """Raised when a client exceeds the allowed request rate."""
+    pass
