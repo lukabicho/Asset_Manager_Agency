@@ -5,6 +5,7 @@ from app.managers.agency_manager import AgencyManager
 from app.models.user import User
 from app.api.deps import get_agency_manager, get_current_user
 from app.schemas.agency import AgencyResponse, AgencyCreate, AgencyUpdate
+from app.tasks.asset_tasks import asset_delete_bulk_task
 
 router = APIRouter(prefix="/agencies", tags=["Agencies"])
 
@@ -21,5 +22,13 @@ def list_agency(agency_manager: AgencyManager = Depends(get_agency_manager), cur
     return agency_manager.list_agencies(owner_id=current_user.id)
 
 @router.delete("/{agency_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_agency(agency_id: int, current_user: User = Depends(get_current_user), agency_manager: AgencyManager = Depends(get_agency_manager)):
-    return agency_manager.delete_agency(agency_id=agency_id, owner_id=current_user.id)
+def delete_agency(
+        agency_id: int,
+        current_user: User = Depends(get_current_user),
+        agency_manager: AgencyManager = Depends(get_agency_manager),
+):
+    agency_manager.delete_agency(agency_id=agency_id, owner_id=current_user.id)
+    asset_delete_bulk_task.delay(
+        prefix=f"{agency_id}",
+        query={"agency_id": agency_id},
+    )
