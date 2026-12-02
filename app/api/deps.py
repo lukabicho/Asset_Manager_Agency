@@ -68,7 +68,7 @@ def _get_rate_limit_identity(request: Request) -> str:
     return f"ip:{client_ip}"
 
 
-def rate_limit(limit: int = 10, window_seconds: int = 3):
+def rate_limit(limit: int = 10, window_seconds: int = 10):
     """Dependency factory enforcing a per-user (or per-IP on public routes) Redis rate limit."""
     def _dependency(
         request: Request,
